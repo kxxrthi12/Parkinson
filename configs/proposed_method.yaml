@@ -1,0 +1,161 @@
+project:
+  name: parkinsons_mri_ai
+  version: "0.1.0"
+  disclaimer: "This system is an AI research prototype for MRI image classification. It is not a clinically validated diagnostic tool and must not be used to diagnose, treat, or make medical decisions about Parkinson's disease."
+
+dataset:
+  path: C:\Users\madhi\Downloads\parkinsons_dataset
+  expanded_path: data/raw_expanded
+  additional_path: data/additional_images
+  class_dirs:
+    Normal: normal
+    Parkinson: parkinson
+  supported_extensions:
+    - .jpg
+    - .jpeg
+    - .png
+    - .bmp
+    - .tif
+    - .tiff
+  min_width: 64
+  min_height: 64
+  subject_id_regex: null
+  near_duplicate_hamming_threshold: 6
+  imbalance_warning_threshold: 0.20
+
+split:
+  train: 0.70
+  validation: 0.15
+  test: 0.15
+  random_seed: 42
+  subject_level: auto
+
+preprocessing:
+  image_size:
+    - 128
+    - 128
+  grayscale: true
+  background_crop:
+    enabled: true
+    threshold: 8
+    padding: 6
+  denoise:
+    enabled: true
+    method: median
+    size: 3
+  contrast:
+    enabled: true
+    method: autocontrast
+    cutoff: 1
+  gamma_correction:
+    enabled: false
+    gamma: 1.0
+  sharpen:
+    enabled: true
+    radius: 1.0
+    percent: 120
+    threshold: 3
+  normalize: minmax
+  channel_order: chw
+
+augmentation:
+  enabled: true
+  rotation_degrees: 8
+  translate_fraction: 0.04
+  zoom_range:
+    - 0.96
+    - 1.04
+  brightness_range:
+    - 0.90
+    - 1.10
+  contrast_range:
+    - 0.90
+    - 1.10
+  horizontal_flip: false
+
+model:
+  name: proposed_attention_cnn
+  input_channels: 1
+  num_classes: 2
+  dropout: 0.40
+  architecture:
+    conv_channels:
+      - 32
+      - 64
+      - 128
+    dense_units: 128
+    pooling: adaptive
+  proposed_architecture:
+    conv_channels:
+      - 32
+      - 64
+      - 128
+      - 192
+    dense_units: 160
+    pooling: adaptive
+    se_reduction: 8
+  transformer:
+    patch_size: 16
+    embed_dim: 128
+    depth: 4
+    num_heads: 4
+    mlp_ratio: 2.0
+  hybrid:
+    conv_channels:
+      - 32
+      - 64
+      - 128
+    embed_dim: 128
+    depth: 3
+    num_heads: 4
+    mlp_ratio: 2.0
+  transfer_learning:
+    pretrained: true
+    freeze_backbone: true
+
+training:
+  epochs: 25
+  batch_size: 32
+  learning_rate: 0.001
+  optimizer: adam
+  loss: cross_entropy
+  use_class_weights: true
+  balanced_sampling: false
+  early_stopping_patience: 8
+  lr_scheduler_patience: 2
+  checkpoint_monitor: validation_accuracy
+  checkpoint_mode: max
+  checkpoint_prefix: proposed_attention_cnn_
+  num_workers: 0
+  device: auto
+
+inference:
+  threshold: 0.50
+  uncertainty_margin: 0.10
+  model_path: models/proposed_attention_cnn_best_model.pt
+  ensemble_model_paths: []
+  ensemble_model_weights: []
+
+gradcam:
+  layer_name: auto
+  alpha: 0.45
+  colormap: JET
+
+genai:
+  enabled: true
+  provider: local_template
+  allow_external_api: false
+
+security:
+  upload_size_limit_mb: 10
+  upload_dir: data/processed/uploads
+
+reports:
+  figures_dir: reports/figures
+  gradcam_dir: reports/gradcam
+  evaluation_dir: reports/evaluation
+  experiments_dir: experiments
+
+api:
+  host: 127.0.0.1
+  port: 8000

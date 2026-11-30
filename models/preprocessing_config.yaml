@@ -1,0 +1,27 @@
+preprocessing:
+  image_size:
+  - 128
+  - 128
+  grayscale: true
+  background_crop:
+    enabled: true
+    threshold: 8
+    padding: 6
+  denoise:
+    enabled: true
+    method: median
+    size: 3
+  contrast:
+    enabled: true
+    method: autocontrast
+    cutoff: 1
+  gamma_correction:
+    enabled: false
+    gamma: 1.0
+  sharpen:
+    enabled: true
+    radius: 1.0
+    percent: 120
+    threshold: 3
+  normalize: minmax
+  channel_order: chw
